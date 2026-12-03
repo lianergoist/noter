@@ -97,10 +97,11 @@ class NextcloudDiscoveryTest {
     }
 
     @Test fun newCollectionGoesUnderCalendarHome() {
-        assertEquals("${home}noter-2/", client("/").newCollectionPath())
-        assertEquals("${home}noter-2/", client(dav).newCollectionPath())
-        assertEquals("${home}noter-2/", client(principal).newCollectionPath())
-        assertEquals("${home}noter-2/", client(home).newCollectionPath())
-        assertEquals("${home}dagbog/", client("${home}dagbog/").newCollectionPath())
+        assertEquals("${home}noter-2/", client("/").newCollectionPath("Noter"))
+        assertEquals("${home}noter-2/", client(dav).newCollectionPath("Noter"))
+        assertEquals("${home}noter-2/", client(principal).newCollectionPath("Noter"))
+        assertEquals("${home}noter-2/", client(home).newCollectionPath("Noter"))
+        // Står adressen på en samling, lægges den nye ved siden af
+        assertEquals("${home}dagbog/", client("${home}noter/").newCollectionPath("Dagbog"))
     }
 }

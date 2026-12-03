@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URI
 import java.security.cert.CertificateException
+import java.text.Normalizer
 import java.util.concurrent.TimeUnit
 import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLPeerUnverifiedException
@@ -164,6 +165,16 @@ object Hrefs {
     private fun Char.isHex() = this in '0'..'9' || this in 'a'..'f' || this in 'A'..'F'
 
     fun withSlash(p: String) = if (p.endsWith("/")) p else "$p/"
+
+    /**
+     * Et stisegment til en ny samling, lavet af navnet: små bogstaver, æøå -> ae/oe/aa, accenter
+     * fjernes, alt andet bliver til bindestreger. Højst 40 tegn. Som `slugify` i WebNotes (dav.js).
+     */
+    fun slugify(name: String): String {
+        val s = name.lowercase().replace("æ", "ae").replace("ø", "oe").replace("å", "aa")
+        val plain = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("[\\u0300-\\u036f]"), "")
+        return plain.replace(Regex("[^a-z0-9]+"), "-").trim('-').take(40).trimEnd('-').ifEmpty { "samling" }
+    }
 }
 
 private fun xmlEscape(s: String) =
@@ -393,11 +404,11 @@ class DavClient(
             .firstOrNull { it.isNotEmpty() }
 
     /**
-     * Hvor en ny noter-samling skal oprettes. Peger adressen på serverens rod, på brugerens
-     * principal eller på en mappe over kalenderne (fx Nextclouds `/remote.php/dav/`), bliver det
-     * `<calendar-home-set>noter/` (eller `noter-2/` osv., hvis navnet er optaget). Ellers adressen selv.
+     * Hvor en ny samling med navnet [name] skal oprettes: `<calendar-home-set><slug>/`, eller
+     * `<slug>-2/` osv., hvis adressen er optaget. Det gælder også, når adressen allerede peger på
+     * en samling; så lægges den nye ved siden af. Oplyser serveren ingen principal, bruges adressen selv.
      */
-    fun newCollectionPath(slug: String = "noter"): String {
+    fun newCollectionPath(name: String): String {
         val principal = try {
             principal()
         } catch (e: AuthError) {
@@ -407,7 +418,7 @@ class DavClient(
             null
         } ?: return collectionPath
         val home = calendarHome(principal)
-        if (collectionPath != principal && !home.startsWith(collectionPath)) return collectionPath
+        val slug = Hrefs.slugify(name)
         for (n in 1..20) {
             val path = home + (if (n == 1) slug else "$slug-$n") + "/"
             if (!collectionExists(path)) return path

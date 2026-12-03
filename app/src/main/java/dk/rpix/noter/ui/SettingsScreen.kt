@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -36,15 +38,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -83,7 +92,7 @@ private const val FREE_ACCOUNT_URL = "https://caldav.rpix.dk/register.php"
 
 data class Notice(
     val res: Int,
-    val arg: Int? = null,
+    val arg: Any? = null,
     val error: Boolean = true,
     val detail: String? = null,
     val appSettings: Boolean = false,
@@ -209,17 +218,44 @@ class SettingsViewModel(private val app: NoterApp) : ViewModel() {
         commit(account)
     }
 
+    /** Navnet i dialogen "Ny noter-samling"; null = dialogen er lukket. */
+    var newCollectionName by mutableStateOf<String?>(null)
+        private set
+
+    fun askCollectionName() {
+        newCollectionName = app.getString(R.string.notes)
+    }
+
+    fun cancelNewCollection() {
+        newCollectionName = null
+    }
+
     /**
-     * MKCALENDAR med kun VJOURNAL, derefter som [save]. Står adressen på serverens rod eller
-     * brugerens principal, oprettes samlingen under principal, og adressen sættes til den.
+     * MKCALENDAR med kun VJOURNAL og [name] som visningsnavn, derefter som [save]. Samlingen
+     * oprettes under brugerens calendar-home-set med en adresse lavet af navnet, og adressen sættes
+     * til den. Findes der allerede en samling med samme navn, oprettes intet.
      */
-    fun createCollection() = run { client, account ->
-        val path = withContext(Dispatchers.IO) {
-            client.newCollectionPath().also { client.mkcalendar(app.getString(R.string.notes), it) }
+    fun createCollection(name: String) {
+        val clean = name.trim().take(60)
+        if (clean.isEmpty()) return
+        newCollectionName = null
+        run { client, account ->
+            val path = withContext(Dispatchers.IO) {
+                val taken = try {
+                    client.discover().any { it.name.equals(clean, ignoreCase = true) }
+                } catch (_: NotCalDavError) {
+                    false // ingen principal: newCollectionPath bruger så adressen selv
+                }
+                if (taken) null else client.newCollectionPath(clean).also { client.mkcalendar(clean, it) }
+            }
+            if (path == null) {
+                notice = Notice(R.string.collection_name_taken, arg = clean)
+                return@run
+            }
+            collections = null
+            commit(account.copy(url = client.urlFor(path)))
+            notice = Notice(R.string.collection_created, arg = clean, error = false)
         }
-        collections = null
-        commit(account.copy(url = client.urlFor(path)))
-        notice = Notice(R.string.collection_created, error = false)
     }
 
     fun findCollections() = run { client, _ ->
@@ -369,7 +405,7 @@ fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
                     }
                 }
             }
-            OutlinedButton(onClick = vm::createCollection, enabled = !vm.busy) {
+            OutlinedButton(onClick = vm::askCollectionName, enabled = !vm.busy) {
                 Text(stringResource(R.string.create_collection))
             }
             Row(
@@ -392,4 +428,37 @@ fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
             TextButton(onClick = onAbout) { Text(stringResource(R.string.about)) }
         }
     }
+    vm.newCollectionName?.let { initial ->
+        NewCollectionDialog(initial, onCreate = vm::createCollection, onDismiss = vm::cancelNewCollection)
+    }
+}
+
+/** Spørg om navnet på en ny samling. Forslaget er markeret, så man kan skrive et andet med det samme. */
+@Composable
+private fun NewCollectionDialog(initial: String, onCreate: (String) -> Unit, onDismiss: () -> Unit) {
+    var name by remember { mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length))) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    val valid = name.text.isNotBlank()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.new_collection_title)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                label = { Text(stringResource(R.string.collection_name)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (valid) onCreate(name.text) }),
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onCreate(name.text) }, enabled = valid) { Text(stringResource(R.string.create)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
 }

@@ -61,7 +61,11 @@
     <string name="collections_found">Choisissez une collection</string>
     <string name="no_collections">Le serveur n\'a aucune collection de notes. Touchez Créer une collection de notes pour en créer une.</string>
     <string name="settings_saved">Connecté. Les notes sont en cours de synchronisation.</string>
-    <string name="collection_created">La collection a été créée.</string>
+    <string name="collection_created">La collection \"%1$s\" a été créée.</string>
+    <string name="new_collection_title">Nouvelle collection de notes</string>
+    <string name="collection_name">Nom</string>
+    <string name="create">Créer</string>
+    <string name="collection_name_taken">Une collection nommée \"%1$s\" existe déjà. Choisissez un autre nom.</string>
     <string name="checking">Vérification de la connexion</string>
     <string name="err_url_https">L\'adresse doit commencer par https://. Corrigez-la et réessayez.</string>
     <string name="err_url_invalid">L\'adresse est illisible. Saisissez l\'adresse complète, par exemple https://radicale.example.fr/utilisateur/notes/.</string>

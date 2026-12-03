@@ -24,4 +24,13 @@ class HrefsTest {
         val c = DavClient("https://radicale.example/anna/mine%20noter", "anna", "x")
         assertEquals("/anna/mine noter/", c.collectionPath)
     }
+
+    @Test fun slugifyMakesSafePathSegment() {
+        assertEquals("noter", Hrefs.slugify("Noter"))
+        assertEquals("smaa-oel-aerter", Hrefs.slugify("  Små øl & ærter! "))
+        assertEquals("cafe-uber", Hrefs.slugify("Café Über"))
+        assertEquals("samling", Hrefs.slugify("😀 ✓"))
+        assertEquals(40, Hrefs.slugify("a".repeat(60)).length)
+        assertEquals("a".repeat(39), Hrefs.slugify("a".repeat(39) + " b")) // ingen bindestreg til sidst
+    }
 }
