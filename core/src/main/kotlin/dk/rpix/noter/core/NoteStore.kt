@@ -59,6 +59,13 @@ interface NoteStore {
     /** `deleted = 1, dirty = 1` */
     fun markDeleted(uid: String)
 
+    /**
+     * Glem samlingen: sync-token, urørte og ignorerede rækker og lokale sletninger fjernes, og
+     * resten (lokale ændringer) mister href og etag, så de oprettes i samlingen ved næste sync.
+     * Skal ske atomart. Ved skift fra listen er intet ventende tilbage ([CollectionSwitch]).
+     */
+    fun resetForNewCollection()
+
     // -- lokale handlinger (ingen netværk) -----------------------------------
     fun add(title: String, body: String = "", tags: List<String> = emptyList()): Note {
         val uid = UUID.randomUUID().toString()
@@ -146,5 +153,11 @@ class MemoryNoteStore : NoteStore {
 
     @Synchronized override fun markDeleted(uid: String) {
         notes[uid]?.let { notes[uid] = it.copy(deleted = true, dirty = true) }
+    }
+
+    @Synchronized override fun resetForNewCollection() {
+        meta.clear()
+        notes.values.removeAll { !it.dirty || it.ignored || it.deleted }
+        notes.replaceAll { _, n -> n.copy(href = null, etag = null) }
     }
 }

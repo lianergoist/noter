@@ -68,6 +68,10 @@
     <string name="collection_name">Name</string>
     <string name="create">Create</string>
     <string name="collection_name_taken">A collection named \"%1$s\" already exists. Choose another name.</string>
+    <string name="choose_collection">Choose collection</string>
+    <string name="new_collection_option">New collection…</string>
+    <string name="switch_failed">Can\'t switch collection because the notes couldn\'t be synced. Nothing has changed. Try again when the server can be reached.</string>
+    <string name="switch_unsent">Can\'t switch collection because a note was changed while syncing. Try again.</string>
     <string name="checking">Checking the connection</string>
     <string name="err_url_https">The address must start with https://. Correct it and try again.</string>
     <string name="err_url_invalid">The address can\'t be read. Enter the full address, for example https://radicale.example.com/user/notes/.</string>

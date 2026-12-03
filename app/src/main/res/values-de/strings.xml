@@ -66,6 +66,10 @@
     <string name="collection_name">Name</string>
     <string name="create">Anlegen</string>
     <string name="collection_name_taken">Es gibt bereits eine Sammlung namens \"%1$s\". Wähle einen anderen Namen.</string>
+    <string name="choose_collection">Sammlung wählen</string>
+    <string name="new_collection_option">Neue Sammlung…</string>
+    <string name="switch_failed">Die Sammlung kann nicht gewechselt werden, weil die Notizen nicht synchronisiert werden konnten. Es wurde nichts geändert. Versuche es erneut, wenn der Server erreichbar ist.</string>
+    <string name="switch_unsent">Die Sammlung kann nicht gewechselt werden, weil während der Synchronisierung eine Notiz geändert wurde. Versuche es erneut.</string>
     <string name="checking">Verbindung wird geprüft</string>
     <string name="err_url_https">Die Adresse muss mit https:// beginnen. Korrigiere sie und versuche es erneut.</string>
     <string name="err_url_invalid">Die Adresse kann nicht gelesen werden. Gib die vollständige Adresse ein, z. B. https://radicale.example.de/benutzer/notizen/.</string>

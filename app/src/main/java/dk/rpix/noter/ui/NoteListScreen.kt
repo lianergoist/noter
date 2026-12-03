@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -30,11 +33,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +50,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -53,14 +62,19 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dk.rpix.noter.NoterApp
 import dk.rpix.noter.R
+import dk.rpix.noter.core.CollectionInfo
+import dk.rpix.noter.core.CollectionSwitch
 import dk.rpix.noter.core.Markdown
 import dk.rpix.noter.core.Note
 import dk.rpix.noter.core.search
 import dk.rpix.noter.data.FileImport
 import dk.rpix.noter.data.SyncError
 import dk.rpix.noter.data.SyncState
+import dk.rpix.noter.sync.SwitchOutcome
 import java.util.Date
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -93,6 +107,58 @@ class NoteListViewModel(private val app: NoterApp) : ViewModel() {
     fun refresh() {
         viewModelScope.launch { app.syncManager.syncNow() }
     }
+
+    /** Vælgeren i topbjælken: de gemte samlinger og den, adressen peger på. */
+    val collections: StateFlow<CollectionSwitch.Menu> = combine(app.settings.collections, app.settings.url) { found, url ->
+        CollectionSwitch.menu(found, url)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CollectionSwitch.Menu(emptyList(), null))
+
+    /** Besked efter et skift (strengressource + evt. navn), vist som snackbar. */
+    private val _messages = MutableSharedFlow<Notice>(extraBufferCapacity = 4)
+    val messages: SharedFlow<Notice> = _messages
+
+    /** Navnet i dialogen "Ny noter-samling"; null = dialogen er lukket. */
+    var newCollectionName by mutableStateOf<String?>(null)
+        private set
+
+    init {
+        refreshCollections()
+    }
+
+    /** Hent samlingerne igen (ved start og når menuen åbnes); offline beholdes de gemte. */
+    fun refreshCollections() {
+        viewModelScope.launch { app.syncManager.refreshCollections() }
+    }
+
+    fun switchTo(c: CollectionInfo) {
+        if (c == collections.value.current) return
+        // appScope: skiftet skal gøres færdigt, selvom skærmen lukkes
+        app.appScope.launch { report(app.syncManager.switchTo(c.path, c.name)) }
+    }
+
+    fun askCollectionName() {
+        newCollectionName = app.getString(R.string.notes)
+    }
+
+    fun cancelNewCollection() {
+        newCollectionName = null
+    }
+
+    fun createCollection(name: String) {
+        if (name.isBlank()) return
+        newCollectionName = null
+        app.appScope.launch { report(app.syncManager.createAndSwitch(name)) }
+    }
+
+    private fun report(outcome: SwitchOutcome) {
+        val notice = when (outcome) {
+            is SwitchOutcome.Ok -> if (outcome.created) Notice(R.string.collection_created, outcome.name, error = false) else null
+            is SwitchOutcome.NameTaken -> Notice(R.string.collection_name_taken, outcome.name)
+            SwitchOutcome.Unsent -> Notice(R.string.switch_unsent)
+            is SwitchOutcome.Failed -> Notice(R.string.switch_failed)
+        }
+        notice?.let { _messages.tryEmit(it) }
+    }
 }
 
 fun noterApp(context: android.content.Context) = context.applicationContext as NoterApp
@@ -119,6 +185,12 @@ fun NoteListScreen(onOpen: (String) -> Unit, onNew: () -> Unit, onSettings: () -
     val query by vm.query.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     ConflictMessages(vm.conflicts, snackbar)
+    val menu by vm.collections.collectAsStateWithLifecycle()
+    LaunchedEffect(vm) {
+        vm.messages.collect { n ->
+            snackbar.showMessage(if (n.arg != null) app.getString(n.res, n.arg) else app.getString(n.res))
+        }
+    }
     val scope = rememberCoroutineScope()
     val openFile = rememberLauncherForActivityResult(OpenTextFile()) { uri ->
         if (uri != null) scope.launch {
@@ -130,7 +202,15 @@ fun NoteListScreen(onOpen: (String) -> Unit, onNew: () -> Unit, onSettings: () -
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.notes), style = NoteType.appTitle) },
+                title = {
+                    CollectionTitle(
+                        menu = menu,
+                        enabled = status.configured,
+                        onOpen = vm::refreshCollections,
+                        onChoose = vm::switchTo,
+                        onNew = vm::askCollectionName,
+                    )
+                },
                 actions = {
                     IconButton(onClick = { openFile.launch("text/*") }) {
                         Icon(painterResource(R.drawable.ic_file_open), contentDescription = stringResource(R.string.open_file))
@@ -170,12 +250,79 @@ fun NoteListScreen(onOpen: (String) -> Unit, onNew: () -> Unit, onSettings: () -
                 val l = list
                 when {
                     l == null -> Unit
+                    // Tom, mens en samling hentes (fx lige efter et skift): ingen "Ingen noter endnu"
+                    l.total == 0 && status.running -> EmptyText("")
                     l.items.isEmpty() -> EmptyText(
                         stringResource(if (l.total == 0) R.string.empty_notes else R.string.empty_search),
                     )
                     else -> NoteList(l.items, onOpen)
                 }
             }
+        }
+    }
+    vm.newCollectionName?.let { initial ->
+        NewCollectionDialog(initial, onCreate = vm::createCollection, onDismiss = vm::cancelNewCollection)
+    }
+}
+
+/**
+ * Titlen i topbjælken er den aktuelle samlings navn med en pil; et tryk viser samlingerne og
+ * "Ny samling…" (som i WebNotes). Uden konto står der bare "Noter".
+ */
+@Composable
+private fun CollectionTitle(
+    menu: CollectionSwitch.Menu,
+    enabled: Boolean,
+    onOpen: () -> Unit,
+    onChoose: (CollectionInfo) -> Unit,
+    onNew: () -> Unit,
+) {
+    val title = menu.title ?: stringResource(R.string.notes)
+    if (!enabled) {
+        Text(title, style = NoteType.appTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        return
+    }
+    var open by remember { mutableStateOf(false) }
+    val choose = stringResource(R.string.choose_collection)
+    Box {
+        Row(
+            Modifier
+                .clickable(role = Role.Button, onClickLabel = choose) { open = true; onOpen() }
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                title,
+                modifier = Modifier.weight(1f, fill = false),
+                style = NoteType.appTitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(painterResource(R.drawable.ic_arrow_drop_down), contentDescription = choose)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            for (c in menu.items) {
+                val current = c == menu.current
+                DropdownMenuItem(
+                    text = { Text(c.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    onClick = { open = false; onChoose(c) },
+                    leadingIcon = {
+                        // Pladsen holdes også uden flueben, så navnene står på linje
+                        Icon(
+                            painterResource(R.drawable.ic_check),
+                            contentDescription = null,
+                            tint = if (current) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        )
+                    },
+                    modifier = Modifier.semantics { selected = current },
+                )
+            }
+            if (menu.items.isNotEmpty()) HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.new_collection_option)) },
+                onClick = { open = false; onNew() },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+            )
         }
     }
 }

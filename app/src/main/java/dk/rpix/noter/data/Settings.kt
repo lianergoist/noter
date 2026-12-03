@@ -19,6 +19,9 @@ import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import dk.rpix.noter.core.CollectionInfo
+import org.json.JSONArray
+import org.json.JSONObject
 
 /** Krypterer adgangskoden med en AES-nøgle, der aldrig forlader Android Keystore. */
 object PasswordCrypto {
@@ -110,6 +113,7 @@ class Settings(context: Context) {
         val LAST_ERROR = stringPreferencesKey("last_error")
         val AUTH_FAILED = booleanPreferencesKey("auth_failed")
         val BACKGROUND_SYNC = booleanPreferencesKey("background_sync")
+        val COLLECTIONS = stringPreferencesKey("collections")
     }
 
     val url: Flow<String> = store.data.map { it[Keys.URL] ?: "" }
@@ -118,6 +122,8 @@ class Settings(context: Context) {
     val authFailed: Flow<Boolean> = store.data.map { it[Keys.AUTH_FAILED] ?: false }
     /** Periodisk sync i baggrunden (issue #8); sync ved start og efter ændringer sker altid. */
     val backgroundSync: Flow<Boolean> = store.data.map { it[Keys.BACKGROUND_SYNC] ?: true }
+    /** Samlingerne fra seneste søgning (discover), så vælgeren på listen også virker offline. */
+    val collections: Flow<List<CollectionInfo>> = store.data.map { decodeCollections(it[Keys.COLLECTIONS]) }
     val syncState: Flow<SyncState> = store.data.map {
         SyncState(it[Keys.LAST_SYNC], SyncError.decode(it[Keys.LAST_ERROR]))
     }
@@ -143,6 +149,20 @@ class Settings(context: Context) {
         }
     }
 
+    suspend fun saveCollections(list: List<CollectionInfo>) = store.edit {
+        it[Keys.COLLECTIONS] = encodeCollections(list)
+    }
+
+    /**
+     * Skift til en anden samling på samme konto: ny adresse, glem sync-historikken.
+     * Lageret skal være tømt først ([dk.rpix.noter.core.CollectionSwitch]).
+     */
+    suspend fun switchCollection(url: String) = store.edit {
+        it[Keys.URL] = url
+        it.remove(Keys.LAST_SYNC)
+        it.remove(Keys.LAST_ERROR)
+    }
+
     suspend fun setBackgroundSync(on: Boolean) = store.edit { it[Keys.BACKGROUND_SYNC] = on }
 
     suspend fun storedPassword(): String? = store.data.first()[Keys.PASSWORD]?.let(PasswordCrypto::decrypt)
@@ -163,3 +183,16 @@ class Settings(context: Context) {
         it.remove(Keys.LAST_ERROR)
     }
 }
+
+private fun encodeCollections(list: List<CollectionInfo>): String = JSONArray(
+    list.map { c -> JSONObject().put("path", c.path).put("name", c.name).put("comps", JSONArray(c.comps)) },
+).toString()
+
+private fun decodeCollections(json: String?): List<CollectionInfo> = runCatching {
+    val a = JSONArray(json ?: return emptyList())
+    List(a.length()) { i ->
+        val o = a.getJSONObject(i)
+        val comps = o.getJSONArray("comps")
+        CollectionInfo(o.getString("path"), o.getString("name"), List(comps.length()) { comps.getString(it) })
+    }
+}.getOrDefault(emptyList())

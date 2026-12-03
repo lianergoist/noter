@@ -79,6 +79,7 @@ Søgning: titel, tekst og tags, uden forskel på store/små bogstaver. Gør den 
 Operationer (se `Store` i `notesync.py`): `byHref`, `byUid`, `pending` (`dirty AND NOT ignored`), `withHref`, `insert`, `putClean`
 (erstat række med serverversion, `dirty=0`), `markPushed`, `detach` (`href=null, etag=null, dirty=1, deleted=0`), `remove`, `add`, `edit`, `deleteNote`.
 `deleteNote`: uden `href` fjernes rækken helt; ellers `deleted=1, dirty=1`.
+`resetForNewCollection` (atomart): `sync_token` slettes, urørte og ignorerede rækker og lokale sletninger fjernes, og resten mister `href` og `etag`.
 
 ## 4. CalDAV (præcis hvad der sendes)
 
@@ -175,6 +176,17 @@ For hver ventende række:
 `resolve412(note, href)`: `GET href`.
 - `404` (findes ikke længere): var den slettet lokalt, fjern rækken; ellers `detach` (oprettes igen i næste runde).
 - ellers `adopt(href, etag, raw)` (samme konfliktregel som ovenfor). En lokal sletning mod en ændret serverversion ender altså med, at noten **genskabes** med serverens indhold.
+
+### Skift samling (fra v1.3)
+
+Lageret rummer én samling ad gangen. `CollectionSwitch.leave` i `:core` (under samme lås som en sync):
+
+1. Synkronisér den nuværende samling (pull, push). En fejl (`NetworkError`, `AuthError` ...) afbryder skiftet, før noget er ændret.
+2. Er `pending` ikke tom bagefter (en note blev gemt imens), afbrydes skiftet også.
+3. Ellers `resetForNewCollection` (tømmer lageret), og den nye adresse gemmes; derefter en almindelig sync, som henter hele den nye samling.
+
+Lokale ændringer følger derfor aldrig med over i en anden samling; offline kan man ikke skifte. (Ændres adressen
+eller brugeren i indstillingerne, beholdes lokale ændringer stadig og sendes til den nye samling.)
 
 ### Lokale handlinger (ingen netværk)
 
@@ -373,6 +385,14 @@ listemarkering fortsættes ikke.
   Grupper: "I dag", "I går", "Seneste 7 dage", derefter måned og år, og til sidst "Uden dato".
   Listepunkt: titel (eller "Uden titel"), første ikke-tomme linje af teksten, tags og klokkeslæt/ugedag/dato.
   Lys/mørk følger systemet. Brug serif til noteindhold, hvis det passer til temaet; udseendet er ikke et krav.
+- **Vælg samling (fra v1.3):** Listens titel er den aktuelle samlings navn med en pil (uden konto: "Noter"). Et tryk viser
+  en menu med samlingerne (flueben ved den aktuelle) og "Ny samling…" nederst, som i WebNotes; menuen vises også ved
+  én samling. Samlingerne fra seneste `discover` gemmes i indstillingerne, så titel og menu virker offline, og hentes igen,
+  når listen åbnes, og når menuen åbnes. Står den aktuelle adresse ikke på listen, vises den øverst med det sidste
+  stisegment som navn (`CollectionSwitch.menu`). Et valg skifter som i afsnit 5 ("Skift samling"); mislykkes det, vises
+  "Kan ikke skifte samling, fordi noterne ikke kunne synkroniseres. …" som snackbar, og intet er ændret.
+  "Ny samling…" viser samme dialog som i indstillingerne; samlingen oprettes (`MKCALENDAR`), før den nuværende forlades,
+  så den ligger i menuen, hvis skiftet mislykkes.
 - **Filer** (`NoteFile` i `:core`, `FileImport` i `:app`). En fil er aldrig en note: åbning opretter en ny note, der
   synkroniseres som alle andre, og at dele sender en kopi. Ingen tilladelser; alt går gennem Androids filvælger og delemenu.
   - *Åbn fil* (knap i listen, `ACTION_GET_CONTENT` med typen `text/*` (så billedapps ikke tilbydes) og `EXTRA_MIME_TYPES` = `text/*` og
@@ -420,6 +440,9 @@ Kernen testes i `:core` med JUnit mod (a) en in-memory `NoteStore` og (b) en rig
   og fortsættelse/afslutning af lister ved Enter; links og `urlAt`
 - filer (`NoteFileTest`): tegnsæt, binære filer, titel fra `# Titel` eller filnavn, linjeskift, rundtur af
   `toMarkdown`, filnavne
+- skift samling (`CollectionSwitchTest`): kun den nye samlings noter bagefter; ventende ændringer sendes til den gamle
+  først (også konfliktkopier); offline, forkert adgangskode og en ændring under synkroniseringen afbryder uden at ændre noget;
+  menuens punkter og titel
 - til sidst har A og B de samme noter og ingen ventende ændringer
 
 **Lokal testserver** (som `selftest.py` gør): 
