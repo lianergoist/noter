@@ -1,0 +1,1 @@
+"Opret noter-samling" i indstillingerne spørger nu om et navn (forslag: "Noter"). Adressen laves ud fra navnet, og navnet vises som samlingens visningsnavn. Et nyt tryk på knappen giver ikke længere en fejl; findes der allerede en samling med samme navn, oprettes intet, og du får besked.

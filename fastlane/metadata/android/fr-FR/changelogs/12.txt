@@ -1,0 +1,1 @@
+« Créer une collection de notes » dans les paramètres demande désormais un nom (suggestion : « Notes »). L'adresse est créée à partir du nom, et le nom est affiché comme nom de la collection. Appuyer à nouveau sur le bouton ne provoque plus d'erreur ; si une collection du même nom existe déjà, rien n'est créé et un message l'indique.

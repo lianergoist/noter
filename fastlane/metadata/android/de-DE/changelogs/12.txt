@@ -1,0 +1,1 @@
+„Notizen-Sammlung anlegen“ in den Einstellungen fragt jetzt nach einem Namen (Vorschlag: „Notizen“). Die Adresse wird aus dem Namen gebildet, und der Name wird als Anzeigename der Sammlung verwendet. Ein erneutes Tippen auf die Schaltfläche führt nicht mehr zu einem Fehler; gibt es bereits eine Sammlung mit diesem Namen, wird nichts angelegt, und du erhältst einen Hinweis.

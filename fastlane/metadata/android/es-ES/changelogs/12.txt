@@ -1,0 +1,1 @@
+«Crear colección de notas» en los ajustes ahora pide un nombre (sugerencia: «Notas»). La dirección se crea a partir del nombre, y el nombre se muestra como nombre visible de la colección. Volver a pulsar el botón ya no da error; si ya existe una colección con el mismo nombre, no se crea nada y se te avisa.

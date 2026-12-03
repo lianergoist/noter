@@ -1,0 +1,1 @@
+"Create notes collection" in the settings now asks for a name (suggestion: "Notes"). The address is made from the name, and the name is shown as the collection's display name. Tapping the button again no longer gives an error; if a collection with the same name already exists, nothing is created and you are told so.
