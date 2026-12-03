@@ -1,0 +1,1 @@
+Wähle die Notizen-Sammlung direkt in der Liste: Tippe auf den Titel, um deine Sammlungen zu sehen und zu wechseln, oder lege mit „Neue Sammlung…“ eine neue an. Deine Änderungen werden vor dem Wechsel synchronisiert, sodass keine Notiz in der falschen Sammlung landet; ist der Server nicht erreichbar, bleibt die App, wo sie ist, und gibt Bescheid.

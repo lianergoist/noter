@@ -1,0 +1,1 @@
+Vælg noter-samling direkte fra listen: tryk på titlen for at se dine samlinger og skifte, eller opret en ny med "Ny samling…". Dine ændringer synkroniseres, før der skiftes, så noter aldrig havner i den forkerte samling; kan serveren ikke nås, bliver appen, hvor den er, og giver besked.

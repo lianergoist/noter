@@ -1,0 +1,1 @@
+Elige la colección de notas desde la lista: toca el título para ver tus colecciones y cambiar, o crea una nueva con «Nueva colección…». Tus cambios se sincronizan antes de cambiar, así que ninguna nota acaba en la colección equivocada; si no se puede conectar con el servidor, la app se queda donde está y te avisa.

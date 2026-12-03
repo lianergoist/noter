@@ -1,0 +1,1 @@
+Choose your notes collection right from the list: tap the title to see your collections and switch, or create a new one with "New collection…". Your changes are synced before switching, so notes never end up in the wrong collection; if the server can't be reached, the app stays where it is and tells you.

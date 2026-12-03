@@ -1,0 +1,1 @@
+Choisissez la collection de notes directement depuis la liste : appuyez sur le titre pour voir vos collections et en changer, ou créez-en une avec « Nouvelle collection… ». Vos modifications sont synchronisées avant le changement, pour qu'aucune note n'aille dans la mauvaise collection ; si le serveur est injoignable, l'application reste où elle est et vous prévient.
