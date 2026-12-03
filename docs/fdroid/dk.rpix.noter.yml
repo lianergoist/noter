@@ -70,9 +70,16 @@ Builds:
     gradle:
       - yes
 
+  - versionName: 1.2.7
+    versionCode: 12
+    commit: a73a21867a8fb78db21bf977d0a433f19b2f8867
+    subdir: app
+    gradle:
+      - yes
+
 AllowedAPKSigningKeys: a48a93b3dcb252dbaa3ba8a9c678c3eccad7bbff36937c8a64d595eb5b2dd4fc
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.2.6
-CurrentVersionCode: 11
+CurrentVersion: 1.2.7
+CurrentVersionCode: 12
