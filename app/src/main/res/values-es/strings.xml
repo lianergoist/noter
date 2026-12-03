@@ -66,6 +66,10 @@
     <string name="collection_name">Nombre</string>
     <string name="create">Crear</string>
     <string name="collection_name_taken">Ya existe una colección llamada \"%1$s\". Elige otro nombre.</string>
+    <string name="choose_collection">Elegir colección</string>
+    <string name="new_collection_option">Nueva colección…</string>
+    <string name="switch_failed">No se puede cambiar de colección porque las notas no se pudieron sincronizar. No se ha cambiado nada. Inténtalo de nuevo cuando se pueda conectar con el servidor.</string>
+    <string name="switch_unsent">No se puede cambiar de colección porque se modificó una nota durante la sincronización. Inténtalo de nuevo.</string>
     <string name="checking">Comprobando la conexión</string>
     <string name="err_url_https">La dirección debe empezar por https://. Corrígela e inténtalo de nuevo.</string>
     <string name="err_url_invalid">No se puede leer la dirección. Escribe la dirección completa, por ejemplo https://radicale.example.es/usuario/notas/.</string>

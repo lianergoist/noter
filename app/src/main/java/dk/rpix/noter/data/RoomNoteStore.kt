@@ -36,7 +36,7 @@ class RoomNoteStore(private val dao: NoteDao) : NoteStore {
     fun observeVisible(): Flow<List<Note>> = dao.observeVisible().map { l -> l.map { it.toNote() } }
     fun observe(uid: String): Flow<Note?> = dao.observe(uid).map { it?.toNote() }
     fun observePendingCount(): Flow<Int> = dao.observePendingCount()
-    fun resetForNewCollection() = dao.resetForNewCollection()
+    override fun resetForNewCollection() = dao.resetForNewCollection()
 
     private fun entity(
         uid: String, href: String?, etag: String?, raw: String, p: ParsedNote?, dirty: Boolean, ignored: Boolean,

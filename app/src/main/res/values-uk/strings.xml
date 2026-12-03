@@ -65,6 +65,10 @@
     <string name="collection_name">Назва</string>
     <string name="create">Створити</string>
     <string name="collection_name_taken">Колекція з назвою \"%1$s\" вже існує. Виберіть іншу назву.</string>
+    <string name="choose_collection">Вибрати колекцію</string>
+    <string name="new_collection_option">Нова колекція…</string>
+    <string name="switch_failed">Не вдалося змінити колекцію, бо нотатки не синхронізувалися. Нічого не змінено. Спробуйте ще раз, коли сервер буде доступний.</string>
+    <string name="switch_unsent">Не вдалося змінити колекцію, бо під час синхронізації нотатку було змінено. Спробуйте ще раз.</string>
     <string name="checking">Перевірка колекції</string>
     <string name="err_url_https">Адреса повинна починатися з https://. Виправте і спробуйте знову.</string>
     <string name="err_url_invalid">Адресу не можливо прочитати. Введіть повну адресу, наприклад, https://radicale.example.com/user/notes/.</string>

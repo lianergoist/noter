@@ -258,9 +258,12 @@ class SettingsViewModel(private val app: NoterApp) : ViewModel() {
         }
     }
 
-    fun findCollections() = run { client, _ ->
+    fun findCollections() = run { client, account ->
         val found = withContext(Dispatchers.IO) { client.discover() }
         collections = found
+        if (account.url == app.settings.url.first() && account.user == app.settings.user.first()) {
+            app.settings.saveCollections(found) // samme konto: vælgeren på listen får dem med det samme
+        }
         if (found.isEmpty()) notice = Notice(R.string.no_collections)
     }
 
@@ -284,7 +287,10 @@ class SettingsViewModel(private val app: NoterApp) : ViewModel() {
         hasPassword = true
         notice = Notice(R.string.settings_saved, error = false)
         SyncScheduler.applyPeriodic(app, app.settings)
-        app.appScope.launch { app.syncManager.syncNow() }
+        app.appScope.launch {
+            app.syncManager.refreshCollections() // titlen og vælgeren på listen
+            app.syncManager.syncNow()
+        }
     }
 }
 
@@ -435,7 +441,7 @@ fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
 
 /** Spørg om navnet på en ny samling. Forslaget er markeret, så man kan skrive et andet med det samme. */
 @Composable
-private fun NewCollectionDialog(initial: String, onCreate: (String) -> Unit, onDismiss: () -> Unit) {
+fun NewCollectionDialog(initial: String, onCreate: (String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length))) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }

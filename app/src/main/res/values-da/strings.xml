@@ -66,6 +66,10 @@
     <string name="collection_name">Navn</string>
     <string name="create">Opret</string>
     <string name="collection_name_taken">Der findes allerede en samling, der hedder \"%1$s\". Vælg et andet navn.</string>
+    <string name="choose_collection">Vælg samling</string>
+    <string name="new_collection_option">Ny samling…</string>
+    <string name="switch_failed">Kan ikke skifte samling, fordi noterne ikke kunne synkroniseres. Intet er ændret. Prøv igen, når serveren kan nås.</string>
+    <string name="switch_unsent">Kan ikke skifte samling, fordi en note blev ændret under synkroniseringen. Prøv igen.</string>
     <string name="checking">Tjekker forbindelsen</string>
     <string name="err_url_https">Adressen skal begynde med https://. Ret den, og prøv igen.</string>
     <string name="err_url_invalid">Adressen kan ikke læses. Skriv den fulde adresse, fx https://radicale.example.dk/bruger/noter/.</string>
