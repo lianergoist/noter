@@ -43,6 +43,6 @@ Læs hele specifikationen, før du skriver kode: @docs/SPEC.md
 
 ## Server (ejerens egen)
 
-- Radicale 3.x bag Apache: `https://radicale.rpix.dk/` (webklienten ligger på `https://notes.rpix.dk/notes/`).
+- Radicale 3.x bag Apache: `https://radicale.rpix.dk/` (webklienten ligger på `https://caldav.rpix.dk/notes/`).
 - Samlingen hedder typisk `/<bruger>/noter/`. URL, bruger og adgangskode indtastes i appens indstillinger; intet hardcodes.
 - Lokal testserver: se afsnittet "Test" i `docs/SPEC.md`.
