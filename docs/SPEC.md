@@ -361,7 +361,7 @@ listemarkering fortsættes ikke.
 - `AuthError` → bed om nye loginoplysninger, og stop de periodiske forsøg, til de er rettet.
 - **Redigering:** editoren skriver til den lokale række (`dirty = 1`) efter ca. 1,2 sekund uden tastetryk og når man forlader skærmen. En tom ny note oprettes ikke.
   Ændres rækken af en sync (ikke `dirty`), mens editoren er åben og brugeren ikke har rørt noget, så opdatér visningen; ellers lad teksten stå.
-- **Oprettelse af samling:** knap i indstillingerne ("Opret noter-samling") som kalder `MKCALENDAR`, hvis serveren ikke har nogen.
+- **Oprettelse af samling:** knap i indstillingerne ("Opret noter-samling"), der spørger om navnet (forslag: "Noter") og kalder `MKCALENDAR` under brugerens `calendar-home-set`. Adressen laves af navnet som i WebNotes (æøå -> ae/oe/aa, løbenummer hvis optaget), og navnet bliver visningsnavn. Findes der allerede en samling med samme navn, oprettes intet.
 - **Login:** URL, bruger og adgangskode. Gem adgangskoden med Android Keystore. `androidx.security:security-crypto` er forældet, så vælg den nuværende anbefalede løsning (fx DataStore + Keystore-nøgle eller Tink). Afvis `http://`, undtagen i debug-bygget til `10.0.2.2`/`localhost` via en network security config. Både systemets og brugerinstallerede rodcertifikater godkendes (`<certificates src="user"/>`), så en egen server med privat CA virker; selvsignerede certifikater godkendes ikke med et tryk i appen.
 - **Lokalnetværk (Android 17+):** Apps med targetSdk 37 skal have `ACCESS_LOCAL_NETWORK` for at nå en server på
   lokalnetværket; uden den ender forbindelsen i en timeout (issue #3). `LocalNetwork.isLocal` i `:core` afgør, om

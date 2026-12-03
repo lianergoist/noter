@@ -46,20 +46,27 @@ class NewCollectionTest {
     @After fun tearDown() = server.stop(0)
 
     @Test fun rootAddressCreatesUnderPrincipal() {
-        assertEquals("/anna/noter/", client("/").newCollectionPath())
+        assertEquals("/anna/noter/", client("/").newCollectionPath("Noter"))
     }
 
     @Test fun principalAddressCreatesUnderPrincipal() {
-        assertEquals("/anna/noter/", client("/anna/").newCollectionPath())
+        assertEquals("/anna/noter/", client("/anna/").newCollectionPath("Noter"))
     }
 
     @Test fun takenNameGetsNumber() {
         existing += "/anna/noter/"
-        assertEquals("/anna/noter-2/", client("/").newCollectionPath())
+        assertEquals("/anna/noter-2/", client("/").newCollectionPath("Noter"))
     }
 
-    @Test fun collectionAddressIsUsedAsIs() {
-        assertEquals("/anna/dagbog/", client("/anna/dagbog/").newCollectionPath())
+    @Test fun addressIsMadeFromName() {
+        assertEquals("/anna/smaa-ting/", client("/").newCollectionPath("Små ting"))
+    }
+
+    /** Peger adressen allerede på en samling, lægges den nye ved siden af (før: MKCALENDAR på samme sti, 409). */
+    @Test fun collectionAddressCreatesSibling() {
+        existing += listOf("/anna/noter/", "/anna/noter-2/")
+        assertEquals("/anna/noter-3/", client("/anna/noter-2/").newCollectionPath("Noter"))
+        assertEquals("/anna/dagbog/", client("/anna/noter/").newCollectionPath("Dagbog"))
     }
 
     @Test fun urlForKeepsServerAndEncodes() {
@@ -70,7 +77,7 @@ class NewCollectionTest {
     @Test fun serverWithoutPrincipalIsNotCalDav() {
         principal = null
         assertThrows(NotCalDavError::class.java) { client("/").discover() }
-        assertThrows(NotCalDavError::class.java) { client("/").newCollectionPath() }
+        assertThrows(NotCalDavError::class.java) { client("/").newCollectionPath("Noter") }
     }
 
     @Test fun serverWithoutPropfindIsNotCalDav() {

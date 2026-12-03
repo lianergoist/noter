@@ -60,7 +60,11 @@
     <string name="collections_found">Обрати колекцію</string>
     <string name="no_collections">Сервер не містить колекцій для нотаток. Натисніть Створити колекцію нотаток, щоб створити першу.</string>
     <string name="settings_saved">З\'єднано. Ваші нотатки зараз синхронізуються.</string>
-    <string name="collection_created">Колекцію було створено.</string>
+    <string name="collection_created">Колекцію \"%1$s\" було створено.</string>
+    <string name="new_collection_title">Нова колекція нотаток</string>
+    <string name="collection_name">Назва</string>
+    <string name="create">Створити</string>
+    <string name="collection_name_taken">Колекція з назвою \"%1$s\" вже існує. Виберіть іншу назву.</string>
     <string name="checking">Перевірка колекції</string>
     <string name="err_url_https">Адреса повинна починатися з https://. Виправте і спробуйте знову.</string>
     <string name="err_url_invalid">Адресу не можливо прочитати. Введіть повну адресу, наприклад, https://radicale.example.com/user/notes/.</string>

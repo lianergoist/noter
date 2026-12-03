@@ -63,7 +63,11 @@
     <string name="collections_found">Choose a collection</string>
     <string name="no_collections">The server has no collection for notes. Tap Create notes collection to make one.</string>
     <string name="settings_saved">Connected. Your notes are syncing now.</string>
-    <string name="collection_created">The collection has been created.</string>
+    <string name="collection_created">The collection \"%1$s\" has been created.</string>
+    <string name="new_collection_title">New notes collection</string>
+    <string name="collection_name">Name</string>
+    <string name="create">Create</string>
+    <string name="collection_name_taken">A collection named \"%1$s\" already exists. Choose another name.</string>
     <string name="checking">Checking the connection</string>
     <string name="err_url_https">The address must start with https://. Correct it and try again.</string>
     <string name="err_url_invalid">The address can\'t be read. Enter the full address, for example https://radicale.example.com/user/notes/.</string>

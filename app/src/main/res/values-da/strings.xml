@@ -61,7 +61,11 @@
     <string name="collections_found">Vælg en samling</string>
     <string name="no_collections">Serveren har ingen samling til noter. Tryk på Opret noter-samling for at lave en.</string>
     <string name="settings_saved">Forbundet. Noterne synkroniseres nu.</string>
-    <string name="collection_created">Samlingen er oprettet.</string>
+    <string name="collection_created">Samlingen \"%1$s\" er oprettet.</string>
+    <string name="new_collection_title">Ny noter-samling</string>
+    <string name="collection_name">Navn</string>
+    <string name="create">Opret</string>
+    <string name="collection_name_taken">Der findes allerede en samling, der hedder \"%1$s\". Vælg et andet navn.</string>
     <string name="checking">Tjekker forbindelsen</string>
     <string name="err_url_https">Adressen skal begynde med https://. Ret den, og prøv igen.</string>
     <string name="err_url_invalid">Adressen kan ikke læses. Skriv den fulde adresse, fx https://radicale.example.dk/bruger/noter/.</string>

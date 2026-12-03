@@ -41,7 +41,7 @@ class RadicaleDavClientTest {
     @Test fun createFromServerRootGoesUnderPrincipal() {
         val root = DavClient(client.urlFor("/"), System.getenv("NOTES_TEST_USER") ?: "anna",
             System.getenv("NOTES_TEST_PASSWORD") ?: "hemmelig", allowInsecure = true)
-        val path = root.newCollectionPath()
+        val path = root.newCollectionPath("Noter")
         assertTrue(path, path.startsWith(root.principal() + "noter"))
         try {
             root.mkcalendar("Noter (test)", path)
