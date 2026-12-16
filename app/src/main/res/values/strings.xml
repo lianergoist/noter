@@ -111,6 +111,8 @@
     <string name="format_code">Code</string>
     <string name="format_outdent">Decrease indent</string>
     <string name="format_indent">Increase indent</string>
+    <string name="format_show">Show formatting</string>
+    <string name="format_hide">Hide formatting</string>
 
     <!-- Filer og links -->
     <string name="open_file">Open file</string>

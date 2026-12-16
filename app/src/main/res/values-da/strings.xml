@@ -109,6 +109,8 @@
     <string name="format_code">Kode</string>
     <string name="format_outdent">Ryk ud</string>
     <string name="format_indent">Ryk ind</string>
+    <string name="format_show">Vis formatering</string>
+    <string name="format_hide">Skjul formatering</string>
 
     <!-- Filer og links -->
     <string name="open_file">Åbn fil</string>

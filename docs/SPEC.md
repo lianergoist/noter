@@ -312,6 +312,13 @@ På de linjer, markeringen berører, står markeringerne dæmpede; på alle andr
 tekstfeltet ikke har fokus) skjules tegnene fra `hidden` som nulbredde-mellemrum, så `*ord*` ser ud som et kursivt ord.
 Teksten ændres ikke.
 
+Er skærmen bredere end høj (landskab), står knapperne i stedet i editorens topbjælke, centreret mellem gemmestatus og
+ikonerne til højre, så teksten får linjen over tastaturet. De flytter sig ikke, når statusteksten skifter (feltet har den
+længste status' bredde), eller når **Åbn link** kommer og går (dens plads holdes fri). Her er ikonerne 24 dp som
+bjælkens øvrige ikoner, og knapperne 44 dp brede. Knappen **Vis formatering** / **Skjul formatering**
+(pensel, udfyldt når knapperne vises, ellers omrids) står altid i topbjælken foran papirkurven og skjuler eller viser
+knapperne i begge retninger. Valget huskes i indstillingerne (`format_bar`, standard: vist).
+
 - `cycleEmphasis` (A): Går som Overskrift i ring: ingen → `*kursiv*` → `**fed**` → `***fed og kursiv***` → ingen.
   Antallet af `*` omkring markeringen (lige udenfor eller som en del af den, højst 3) bestemmer næste trin; den
   første ikke-tomme linje bestemmer for alle linjerne. `_` tæller ikke. Blanktegn i kanten lægges udenfor, og den
@@ -347,7 +354,8 @@ Teksten ændres ikke.
   helt (første linjes start til sidste linjes slut).
 
 **Åbn link:** Står markøren i en URL eller i et `[tekst](url)` (også lige før eller efter), eller ligger markeringen inden i et af dem, viser
-værktøjslinjen en ekstra knap fast yderst til højre, **Åbn link** (`urlAt`); formateringsknapperne til venstre kan rulles. Den åbner URL'en med `ACTION_VIEW` i standardbrowseren;
+værktøjslinjen en ekstra knap fast yderst til højre, **Åbn link** (`urlAt`); formateringsknapperne til venstre kan rulles. I landskab,
+eller når knapperne er skjult, står **Åbn link** i stedet i topbjælken foran **Vis/Skjul formatering**. Den åbner URL'en med `ACTION_VIEW` i standardbrowseren;
 `www.…` og en URL uden skema i `[tekst](url)` får `https://` foran. Et tryk i teksten sætter markøren og åbner aldrig et link direkte.
 
 **Tryk på et link med tekst:** Et kort tryk på teksten i et sammenfoldet `[tekst](url)` (dvs. på en linje, hvor

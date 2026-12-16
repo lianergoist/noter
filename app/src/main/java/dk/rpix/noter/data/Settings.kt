@@ -114,6 +114,7 @@ class Settings(context: Context) {
         val AUTH_FAILED = booleanPreferencesKey("auth_failed")
         val BACKGROUND_SYNC = booleanPreferencesKey("background_sync")
         val COLLECTIONS = stringPreferencesKey("collections")
+        val FORMAT_BAR = booleanPreferencesKey("format_bar")
     }
 
     val url: Flow<String> = store.data.map { it[Keys.URL] ?: "" }
@@ -122,6 +123,8 @@ class Settings(context: Context) {
     val authFailed: Flow<Boolean> = store.data.map { it[Keys.AUTH_FAILED] ?: false }
     /** Periodisk sync i baggrunden (issue #8); sync ved start og efter ændringer sker altid. */
     val backgroundSync: Flow<Boolean> = store.data.map { it[Keys.BACKGROUND_SYNC] ?: true }
+    /** Editorens formateringsknapper vises (kan skjules med knappen i topbjælken). */
+    val formatBar: Flow<Boolean> = store.data.map { it[Keys.FORMAT_BAR] ?: true }
     /** Samlingerne fra seneste søgning (discover), så vælgeren på listen også virker offline. */
     val collections: Flow<List<CollectionInfo>> = store.data.map { decodeCollections(it[Keys.COLLECTIONS]) }
     val syncState: Flow<SyncState> = store.data.map {
@@ -164,6 +167,8 @@ class Settings(context: Context) {
     }
 
     suspend fun setBackgroundSync(on: Boolean) = store.edit { it[Keys.BACKGROUND_SYNC] = on }
+
+    suspend fun setFormatBar(on: Boolean) = store.edit { it[Keys.FORMAT_BAR] = on }
 
     suspend fun storedPassword(): String? = store.data.first()[Keys.PASSWORD]?.let(PasswordCrypto::decrypt)
 

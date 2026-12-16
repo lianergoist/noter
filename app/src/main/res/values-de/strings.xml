@@ -109,6 +109,8 @@
     <string name="format_code">Code</string>
     <string name="format_outdent">Einzug verkleinern</string>
     <string name="format_indent">Einzug vergrößern</string>
+    <string name="format_show">Formatierung anzeigen</string>
+    <string name="format_hide">Formatierung ausblenden</string>
 
     <!-- Filer og links -->
     <string name="open_file">Datei öffnen</string>

@@ -108,6 +108,8 @@
     <string name="format_code">Код</string>
     <string name="format_outdent">Зменшити відступ</string>
     <string name="format_indent">Збільшити відступ</string>
+    <string name="format_show">Показати форматування</string>
+    <string name="format_hide">Сховати форматування</string>
 
     <!-- Filer og links -->
     <string name="open_file">Відкрити файл</string>

@@ -109,6 +109,8 @@
     <string name="format_code">Código</string>
     <string name="format_outdent">Reducir sangría</string>
     <string name="format_indent">Aumentar sangría</string>
+    <string name="format_show">Mostrar formato</string>
+    <string name="format_hide">Ocultar formato</string>
 
     <!-- Filer og links -->
     <string name="open_file">Abrir archivo</string>

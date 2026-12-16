@@ -3,6 +3,13 @@ package dk.rpix.noter.ui
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -325,6 +332,13 @@ fun EditorScreen(uid: String?, onBack: () -> Unit) {
         }
     }
 
+    val showFormat by app.settings.formatBar.collectAsStateWithLifecycle(initialValue = true)
+    val tools = bodyFocused && showFormat
+    // Bredere end høj (telefon på langs): formateringsknapperne står i topbjælken
+    val config = LocalConfiguration.current
+    val wide = config.screenWidthDp > config.screenHeightDp
+    val url = if (bodyFocused) vm.bodyValue.selection.let { Markdown.urlAt(vm.body, it.min, it.max) } else null
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -340,9 +354,41 @@ fun EditorScreen(uid: String?, onBack: () -> Unit) {
                         SaveStatus.SAVED -> stringResource(R.string.saved)
                         SaveStatus.NONE -> ""
                     }
-                    Text(s, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        // Fast bredde efter den længste status, så knapperne ikke flytter sig, når den skifter
+                        Box {
+                            for (t in listOf(R.string.not_saved, R.string.saving, R.string.saved).map { stringResource(it) } + s) {
+                                Text(
+                                    t,
+                                    modifier = if (t == s) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                        // Landskab: knapperne her i stedet for i en linje over tastaturet, så teksten får mere plads
+                        if (tools && wide) {
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                                FormatButtons(onFormat = vm::format, large = true)
+                            }
+                        }
+                    }
                 },
                 actions = {
+                    // "Åbn link" står i linjen over tastaturet, når den vises; ellers her. I landskab med
+                    // knapperne i topbjælken holdes pladsen fri, så de centrerede knapper ikke flytter sig.
+                    if (tools && wide) {
+                        Box(Modifier.size(48.dp)) { if (url != null) OpenLinkButton(url, ::openUrl) }
+                    } else if (url != null && !showFormat) {
+                        OpenLinkButton(url, ::openUrl)
+                    }
+                    IconButton(onClick = { scope.launch { app.settings.setFormatBar(!showFormat) } }) {
+                        Icon(
+                            painterResource(if (showFormat) R.drawable.ic_format_paint else R.drawable.ic_format_paint_outlined),
+                            contentDescription = stringResource(if (showFormat) R.string.format_hide else R.string.format_show),
+                        )
+                    }
                     if (vm.hasNote) {
                         IconButton(onClick = { confirmDelete = true }) {
                             Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.delete))
@@ -355,10 +401,7 @@ fun EditorScreen(uid: String?, onBack: () -> Unit) {
             )
         },
         bottomBar = {
-            if (bodyFocused) {
-                val sel = vm.bodyValue.selection
-                FormatBar(url = Markdown.urlAt(vm.body, sel.min, sel.max), onOpenUrl = ::openUrl, onFormat = vm::format)
-            }
+            if (tools && !wide) FormatBar(url = url, onOpenUrl = ::openUrl, onFormat = vm::format)
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->

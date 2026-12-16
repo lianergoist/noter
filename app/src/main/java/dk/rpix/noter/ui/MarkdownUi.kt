@@ -277,33 +277,59 @@ private val actions = listOf(
  */
 @Composable
 fun FormatBar(url: String?, onOpenUrl: (String) -> Unit, onFormat: ((String, Int, Int) -> MdEdit) -> Unit) {
-    // Smallere knapper end Material 3's mindste berøringsflade (48 dp), men samme højde, så alle ti kan ses
-    val button = Modifier.size(width = 34.dp, height = 48.dp)
     Surface(tonalElevation = 3.dp) {
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
-            ) {
-                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
-                    for (a in actions) {
-                        IconButton(onClick = { onFormat(a.op) }, modifier = button) {
-                            Icon(painterResource(a.icon), contentDescription = stringResource(a.label), Modifier.size(20.dp))
-                        }
-                    }
-                }
-                if (url != null) {
-                    IconButton(onClick = { onOpenUrl(url) }, modifier = button) {
-                        Icon(
-                            painterResource(R.drawable.ic_open_in_new),
-                            contentDescription = stringResource(R.string.open_link),
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars)),
+        ) {
+            FormatButtons(onFormat, Modifier.weight(1f))
+            if (url != null) OpenLinkButton(url, onOpenUrl, narrow = true)
+        }
+    }
+}
+
+// Smallere knapper end Material 3's mindste berøringsflade (48 dp), men samme højde, så alle ti kan ses
+private val formatButton = Modifier.size(width = 34.dp, height = 48.dp)
+
+// I topbjælken (landskab) er der plads til samme ikonstørrelse som bjælkens andre ikoner (24 dp)
+private val largeFormatButton = Modifier.size(width = 44.dp, height = 48.dp)
+
+/**
+ * Formateringsknapperne i en række, der kan rulles: over tastaturet eller i topbjælken (landskab, [large]).
+ */
+@Composable
+fun FormatButtons(
+    onFormat: ((String, Int, Int) -> MdEdit) -> Unit,
+    modifier: Modifier = Modifier,
+    large: Boolean = false,
+) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        Row(modifier.horizontalScroll(rememberScrollState())) {
+            for (a in actions) {
+                IconButton(onClick = { onFormat(a.op) }, modifier = if (large) largeFormatButton else formatButton) {
+                    Icon(
+                        painterResource(a.icon),
+                        contentDescription = stringResource(a.label),
+                        Modifier.size(if (large) 24.dp else 20.dp),
+                    )
                 }
             }
+        }
+    }
+}
+
+/** "Åbn link" ([narrow]: samme bredde som formateringsknapperne). */
+@Composable
+fun OpenLinkButton(url: String, onOpenUrl: (String) -> Unit, narrow: Boolean = false) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        IconButton(onClick = { onOpenUrl(url) }, modifier = if (narrow) formatButton else Modifier.size(48.dp)) {
+            Icon(
+                painterResource(R.drawable.ic_open_in_new),
+                contentDescription = stringResource(R.string.open_link),
+                modifier = Modifier.size(if (narrow) 20.dp else 24.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
