@@ -1,0 +1,1 @@
+Formateringsknapperne står i topbjælken, når telefonen ligger ned, så der er mere plads til teksten. En ny penselknap i editoren viser eller skjuler knapperne; valget huskes.

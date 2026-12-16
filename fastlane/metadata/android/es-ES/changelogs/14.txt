@@ -1,0 +1,1 @@
+En horizontal, los botones de formato pasan a la barra superior y dejan más espacio para el texto. Un nuevo botón de pincel en el editor muestra u oculta los botones, y la app recuerda tu elección.

@@ -1,0 +1,1 @@
+Im Querformat stehen die Formatierungsknöpfe in der oberen Leiste, damit mehr Platz für den Text bleibt. Ein neuer Pinsel-Knopf im Editor blendet die Knöpfe ein oder aus; die Wahl wird gespeichert.

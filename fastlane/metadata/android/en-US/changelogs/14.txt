@@ -1,0 +1,1 @@
+In landscape, the formatting buttons move to the top bar, leaving more room for your text. A new brush button in the editor shows or hides the buttons, and the app remembers your choice.

@@ -1,0 +1,1 @@
+En mode paysage, les boutons de mise en forme passent dans la barre du haut pour laisser plus de place au texte. Un nouveau bouton pinceau dans l'éditeur affiche ou masque les boutons ; votre choix est mémorisé.
